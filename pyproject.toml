@@ -5,10 +5,13 @@ requires-python = ">=3.12"
 dependencies = [
     "datasets>=5.2.0",
     "fastapi>=0.168.5",
+    "pgvector>=0.5.1",
     "psycopg[binary]>=3.3.11",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
     "python-dotenv>=1.2.5",
+    "sentence-transformers>=6.3.0",
+    "torch>=2.16.0",
     "uvicorn[standard]>=0.58.0",
 ]
 
@@ -25,6 +28,14 @@ dev = [
 line-length = 88
 target-version = "py312"
 
+[[tool.uv.index]]
+name = "pytorch-cu132"
+url = "https://download.pytorch.org/whl/cu132"
+
+[[tool.uv.index]]
+name = "pytorch-cu135"
+url = "https://download.pytorch.org/whl/cu135"
+
 [tool.black]
 line-length = 88
 target-version = ["py312"]
@@ -32,3 +43,6 @@ target-version = ["py312"]
 [tool.mypy]
 python_version = "3.12"
 strict = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu132" }
