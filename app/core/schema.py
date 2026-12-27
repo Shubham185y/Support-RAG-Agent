@@ -15,7 +15,6 @@ def create_tables() -> None:
                 chunk_index INTEGER NOT NULL,
                 content TEXT NOT NULL,
                 embedding VECTOR(384) NOT NULL
-                UNIQUE (document_id, chunk_index)
             );
         """)
 
