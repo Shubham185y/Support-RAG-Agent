@@ -1,15 +1,14 @@
-from typing import cast
-
-from sentence_transformers import SentenceTransformer
+from fastembed import TextEmbedding
 
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 
-model = SentenceTransformer(MODEL_NAME)
+model = TextEmbedding(model_name=MODEL_NAME)
 
 
 def generate_embeddings(texts: list[str]) -> list[list[float]]:
     if not texts:
         return []
 
-    embeddings = model.encode(texts, convert_to_numpy=True)
-    return cast(list[list[float]], embeddings.tolist())
+    embeddings = model.embed(texts)
+
+    return [embedding.tolist() for embedding in embeddings]
