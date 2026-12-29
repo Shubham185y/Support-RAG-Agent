@@ -13,7 +13,7 @@ def load_documents() -> list[dict[str, str | None]]:
         match = re.search(r"Document ID:\** (.+)", content)
 
         if match:
-            document_id = match.group(1)
+            document_id = match.group(1).strip()
         else:
             document_id = None
             print(f"Document ID not found in {file.name}")

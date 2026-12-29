@@ -5,6 +5,7 @@ requires-python = ">=3.12"
 dependencies = [
     "datasets>=5.2.0",
     "fastapi>=0.168.5",
+    "ollama>=0.6.5",
     "pgvector>=0.5.1",
     "psycopg[binary]>=3.3.11",
     "pydantic>=2.14.4",

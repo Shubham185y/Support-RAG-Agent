@@ -7,6 +7,9 @@ class Settings(BaseSettings):
     debug: bool = True
     database_url: str = "postgresql://postgres:postgres@localhost:5532/support_rag"
 
+    ollama_model: str = "qwen3:4b"
+    ollama_host: str = "http://localhost:11434"
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
