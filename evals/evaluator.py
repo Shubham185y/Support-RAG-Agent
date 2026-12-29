@@ -1,4 +1,5 @@
 
+import re
 from typing import TypedDict
 
 from app.generation.generator import generate_answer
@@ -7,6 +8,7 @@ from app.retrieval.retriever import retrieve_context
 from evals.dataset import EVALUATION_DATASET
 from evals.metrics import (
     answer_relevance,
+    faithfulness_score,
     hit_rate_at_k,
     precision_at_k,
     recall_at_k,
@@ -26,6 +28,7 @@ class EvaluationResult(TypedDict):
     recall_score: float
     reciprocal_rank_score: float
     answer_score: float
+    faithfulness_score: float
     answer: str
 
 
@@ -38,6 +41,7 @@ class EvaluationReport(TypedDict):
     average_mrr_at_k: float
     average_unsupported_retrieval_handling: float
     average_answer_score: float
+    average_supported_faithfulness: float
 
 
 def _average(values: list[float]) -> float:
@@ -46,9 +50,9 @@ def _average(values: list[float]) -> float:
 
 def evaluate() -> EvaluationReport:
     results: list[EvaluationResult] = []
-    
+
     total = len(EVALUATION_DATASET)
-    
+
     for index, item in enumerate(EVALUATION_DATASET, start=1):
         question = item["question"]
         category = item["category"]
@@ -66,7 +70,6 @@ def evaluate() -> EvaluationReport:
             question,
         )
 
-        # Preserve retrieval order and remove duplicate document IDs.
         retrieved_document_ids = list(
             dict.fromkeys(
                 str(chunk["document_id"])
@@ -134,7 +137,7 @@ def evaluate() -> EvaluationReport:
             recall_score = 0.0
             reciprocal_rank_score = 0.0
 
-        # Step 3: Generate the answer.
+        # Step 3: Generate answer.
         print(
             f"[{index}/{total}] Generating answer...",
             flush=True,
@@ -153,8 +156,29 @@ def evaluate() -> EvaluationReport:
                 answer,
                 item["expected_answer"],
             )
+
+            claims = [
+                sentence.strip()
+                for sentence in re.split(
+                    r"(?<=[.!?])\s+",
+                    answer,
+                )
+                if sentence.strip()
+            ]
+
+            context_text = "\n".join(
+                str(chunk["content"])
+                for chunk in retrieved_context
+            )
+
+            faithfulness = faithfulness_score(
+                claims,
+                context_text,
+            )
+
         else:
             answer_score = unsupported_question_handling(answer)
+            faithfulness = 0.0
 
         # Step 5: Store result.
         results.append(
@@ -166,6 +190,7 @@ def evaluate() -> EvaluationReport:
                 "recall_score": recall_score,
                 "reciprocal_rank_score": reciprocal_rank_score,
                 "answer_score": answer_score,
+                "faithfulness_score": faithfulness,
                 "answer": answer,
             }
         )
@@ -193,10 +218,7 @@ def evaluate() -> EvaluationReport:
             [result["recall_score"] for result in supported_results]
         ),
         "average_mrr_at_k": _average(
-            [
-                result["reciprocal_rank_score"]
-                for result in supported_results
-            ]
+            [result["reciprocal_rank_score"] for result in supported_results]
         ),
         "average_unsupported_retrieval_handling": _average(
             [result["retrieval_score"] for result in unsupported_results]
@@ -205,6 +227,9 @@ def evaluate() -> EvaluationReport:
             [result["answer_score"] for result in results]
         ),
         "average_supported_retrieval_recall": _average(
-    [result["recall_score"] for result in supported_results]
-),
+            [result["recall_score"] for result in supported_results]
+        ),
+        "average_supported_faithfulness": _average(
+            [result["faithfulness_score"] for result in supported_results]
+        ),
     }

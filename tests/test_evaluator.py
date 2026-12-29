@@ -37,6 +37,17 @@ def test_evaluate(mock_retrieve, mock_generate):
     # The fifth question is unsupported.
     # The guardrail removes the irrelevant mocked document.
     assert report["results"][4]["retrieval_score"] == 1.0
+    assert 0.0 <= report["average_supported_faithfulness"] <= 1.0
+
+    assert (
+        0.0
+        <= report["results"][0]["faithfulness_score"]
+        <= 1.0
+    )
+
+    assert (
+        report["results"][0]["faithfulness_score"] == 1.0
+    )
 
     mock_generate.assert_called()
     mock_retrieve.assert_called()
@@ -50,3 +61,4 @@ def test_evaluate_empty_dataset():
     assert report["average_supported_retrieval_recall"] == 0.0
     assert report["average_unsupported_retrieval_handling"] == 0.0
     assert report["average_answer_score"] == 0.0
+    assert report["average_supported_faithfulness"] == 0.0

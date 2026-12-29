@@ -151,3 +151,39 @@ def unsupported_question_handling(answer: str) -> float:
     return float(
         any(phrase in normalized_answer for phrase in refusal_phrases)
     )
+
+
+def faithfulness_score(
+    answer_claims: list[str],
+    context: str,
+    minimum_overlap: float = 0.5,
+) -> float:
+    """Measure how many answer claims overlap with the supplied context."""
+
+    if not answer_claims:
+        return 1.0
+
+    context_words = set(
+        re.findall(r"\b[\w-]+\b", context.lower())
+    )
+
+    if not context_words:
+        return 0.0
+
+    supported_claims = 0
+
+    for claim in answer_claims:
+        claim_words = set(
+            re.findall(r"\b[\w-]+\b", claim.lower())
+        )
+
+        if not claim_words:
+            continue
+
+        overlap = len(claim_words.intersection(context_words))
+        score = overlap / len(claim_words)
+
+        if score >= minimum_overlap:
+            supported_claims += 1
+
+    return supported_claims / len(answer_claims)

@@ -20,6 +20,10 @@ def main() -> None:
         print(f"Answer Score: {result['answer_score']:.2f}")
         print(f"Answer: {result['answer']}")
         print("-" * 60)
+        print(
+        f"Faithfulness Score: "
+        f"{result['faithfulness_score']:.2f}"
+    )
 
     print("\n========== AVERAGE METRICS ==========\n")
 
@@ -51,6 +55,10 @@ def main() -> None:
     print(
         f"Average Answer Score: "
         f"{report['average_answer_score']:.2f}"
+    )
+    print(
+        f"Average Supported Faithfulness: "
+        f"{report['average_supported_faithfulness']:.2f}"
     )
 
 

@@ -124,3 +124,40 @@ def test_reciprocal_rank_at_k_not_found():
         ["DB-CARD-001"],
         k=2,
     ) == 0.0
+
+
+from evals.metrics import faithfulness_score
+
+
+def test_faithfulness_score_all_claims_supported():
+    claims = [
+        "Debit cards are delivered within 5 to 7 business days.",
+        "Customers can request a replacement debit card.",
+    ]
+
+    context = """
+    Debit cards are delivered within 5 to 7 business days.
+    Customers can request a replacement debit card.
+    """
+
+    assert faithfulness_score(claims, context) == 1.0
+
+
+def test_faithfulness_score_unsupported_claim():
+    claims = [
+        "Debit cards are delivered within 5 to 7 business days.",
+        "DemoBank offers cryptocurrency trading.",
+    ]
+
+    context = """
+    Debit cards are delivered within 5 to 7 business days.
+    """
+
+    assert faithfulness_score(claims, context) < 1.0
+
+
+def test_faithfulness_score_empty_context():
+    assert faithfulness_score(
+        ["DemoBank offers cryptocurrency trading."],
+        "",
+    ) == 0.0
