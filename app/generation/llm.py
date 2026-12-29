@@ -12,17 +12,18 @@ def generate_response(prompt: str) -> str:
     """
 
     response = client.chat(
-    model=settings.ollama_model,
-    messages=[
-        {
-            "role": "user",
-            "content": prompt,
-        }
-    ],
-    options={
-        "num_ctx": 4096,
-    },
-)
+        model=settings.ollama_model,
+        messages=[
+            {
+                "role": "user",
+                "content": prompt,
+            }
+        ],
+        options={
+            "num_ctx": 2048,
+            "num_gpu": 0,
+        },
+    )
 
     content = response.message.content
 
