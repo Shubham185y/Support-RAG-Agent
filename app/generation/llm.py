@@ -1,33 +1,31 @@
-import ollama
+from openai import OpenAI
 
 from app.core.config import settings
 
-client = ollama.Client(host=settings.ollama_host)
+client = OpenAI(
+    api_key=settings.free_ai_api_key,
+    base_url=settings.free_ai_base_url,
+)
 
 
 def generate_response(prompt: str) -> str:
     """
-    Send a prompt to the configured Ollama model
-    and return the generated response.
+    Send a prompt to Free.ai and return the generated response.
     """
 
-    response = client.chat(
-        model=settings.ollama_model,
+    response = client.chat.completions.create(
+        model=settings.free_ai_model,
         messages=[
             {
                 "role": "user",
                 "content": prompt,
             }
         ],
-        options={
-            "num_ctx": 2048,
-            "num_gpu": 0,
-        },
     )
 
-    content = response.message.content
+    content = response.choices[0].message.content
 
     if content is None:
-        raise ValueError("Ollama returned an empty response.")
+        raise ValueError("Free.ai returned an empty response.")
 
     return content

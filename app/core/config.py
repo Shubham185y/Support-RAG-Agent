@@ -10,6 +10,10 @@ class Settings(BaseSettings):
     ollama_model: str = "qwen3:4b"
     ollama_host: str = "http://localhost:11434"
 
+    free_ai_api_key: str = ""
+    free_ai_base_url: str = "https://api.free.ai/v1"
+    free_ai_model: str = "auto"
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

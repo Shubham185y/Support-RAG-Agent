@@ -6,6 +6,7 @@ dependencies = [
     "datasets>=5.2.0",
     "fastapi>=0.168.5",
     "ollama>=0.6.5",
+    "openai>=3.76.1",
     "pgvector>=0.5.1",
     "psycopg[binary]>=3.3.11",
     "pydantic>=2.14.4",
@@ -47,3 +48,7 @@ strict = true
 
 [tool.uv.sources]
 torch = { index = "pytorch-cu132" }
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
