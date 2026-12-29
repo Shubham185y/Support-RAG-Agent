@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import "./index.css";
 
-const API_URL = "http://localhost:8000/api/v1/chat";
+const API_URL = `${import.meta.env.VITE_API_URL}/api/v1/chat`;
 
 const suggestions = [
   "How long does debit card delivery take?",
