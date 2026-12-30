@@ -9,11 +9,11 @@ def main() -> None:
 
     for index, item in enumerate(EVALUATION_DATASET, start=1):
         question = item["question"]
-        expected_document_id = item["expected_document_id"]
-        
+        expected_document_ids = item["expected_document_ids"]
+
         print(f"\n[{index}/{len(EVALUATION_DATASET)}]")
         print(f"Question: {question}")
-        print(f"Expected document: {expected_document_id}")
+        print(f"Expected documents: {expected_document_ids}")
 
         retrieved_context = retrieve_context(question, top_k=10)
 
@@ -30,7 +30,6 @@ def main() -> None:
             print(f"  Distance: {float(chunk['distance']):.4f}")
             print(f"  File: {chunk['file_name']}")
             print(f"  Content: {chunk['content']}")
-
 
         filtered_context = filter_relevant_context(
             retrieved_context,
@@ -62,11 +61,15 @@ def main() -> None:
             for chunk in filtered_context
         }
 
-        if expected_document_id is None:
-            print("\nExpected: No specific supporting document.")
+        if not expected_document_ids:
+            print("\nExpected: No supporting documents.")
         else:
-            found = expected_document_id in accepted_ids
-            print(f"\nExpected document retained: {found}")
+            found_ids = accepted_ids.intersection(expected_document_ids)
+            print(f"\nExpected documents retained: {sorted(found_ids)}")
+            print(
+                f"At least one expected document retained: "
+                f"{bool(found_ids)}"
+            )
 
     print("\n========== DIAGNOSTIC COMPLETED ==========\n")
 

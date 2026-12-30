@@ -30,6 +30,10 @@ class EvaluationResult(TypedDict):
     answer_score: float
     faithfulness_score: float
     answer: str
+    raw_hit_rate_score: float
+    raw_precision_score: float
+    raw_recall_score: float
+    raw_reciprocal_rank_score: float
 
 
 class EvaluationReport(TypedDict):
@@ -42,6 +46,10 @@ class EvaluationReport(TypedDict):
     average_unsupported_retrieval_handling: float
     average_answer_score: float
     average_supported_faithfulness: float
+    average_raw_hit_rate_at_k: float
+    average_raw_precision_at_k: float
+    average_raw_recall_at_k: float
+    average_raw_mrr_at_k: float
 
 
 def _average(values: list[float]) -> float:
@@ -66,10 +74,19 @@ def evaluate() -> EvaluationReport:
         raw_context = retrieve_context(question, top_k=10)
 
         retrieved_context = filter_relevant_context(
-            raw_context,
-            question,
+    raw_context,
+    question,
+)
+
+        # Documents returned by the vector search, before filtering.
+        raw_retrieved_document_ids = list(
+            dict.fromkeys(
+                str(chunk["document_id"])
+                for chunk in raw_context
+            )
         )
 
+        # Documents remaining after relevance filtering.
         retrieved_document_ids = list(
             dict.fromkeys(
                 str(chunk["document_id"])
@@ -78,7 +95,7 @@ def evaluate() -> EvaluationReport:
         )
 
         print(
-            f"Expected document: {item['expected_document_id']}",
+            f"Expected document: {item['expected_document_ids']}",
             flush=True,
         )
 
@@ -96,14 +113,12 @@ def evaluate() -> EvaluationReport:
 
         # Step 2: Calculate retrieval metrics.
         if category == "supported":
-            expected_document_id = item["expected_document_id"]
+            relevant_document_ids = item["expected_document_ids"]
 
-            if expected_document_id is None:
+            if not relevant_document_ids:
                 raise ValueError(
-                    f"Supported question has no expected document: {question}"
+                    f"Supported question has no expected documents: {question}"
                 )
-
-            relevant_document_ids = [expected_document_id]
 
             retrieval_score = hit_rate_at_k(
                 retrieved_document_ids,
@@ -125,6 +140,29 @@ def evaluate() -> EvaluationReport:
 
             reciprocal_rank_score = reciprocal_rank_at_k(
                 retrieved_document_ids,
+                relevant_document_ids,
+                TOP_K,
+            )
+            raw_hit_rate_score = hit_rate_at_k(
+                raw_retrieved_document_ids,
+                relevant_document_ids,
+                TOP_K,
+            )
+
+            raw_precision_score = precision_at_k(
+                raw_retrieved_document_ids,
+                relevant_document_ids,
+                TOP_K,
+            )
+
+            raw_recall_score = recall_at_k(
+                raw_retrieved_document_ids,
+                relevant_document_ids,
+                TOP_K,
+            )
+
+            raw_reciprocal_rank_score = reciprocal_rank_at_k(
+                raw_retrieved_document_ids,
                 relevant_document_ids,
                 TOP_K,
             )
@@ -182,19 +220,22 @@ def evaluate() -> EvaluationReport:
 
         # Step 5: Store result.
         results.append(
-            {
-                "question": question,
-                "category": category,
-                "retrieval_score": retrieval_score,
-                "precision_score": precision_score,
-                "recall_score": recall_score,
-                "reciprocal_rank_score": reciprocal_rank_score,
-                "answer_score": answer_score,
-                "faithfulness_score": faithfulness,
-                "answer": answer,
-            }
-        )
-
+        {
+        "question": question,
+        "category": category,
+        "retrieval_score": retrieval_score,
+        "precision_score": precision_score,
+        "recall_score": recall_score,
+        "reciprocal_rank_score": reciprocal_rank_score,
+        "raw_hit_rate_score": raw_hit_rate_score,
+        "raw_precision_score": raw_precision_score,
+        "raw_recall_score": raw_recall_score,
+        "raw_reciprocal_rank_score": raw_reciprocal_rank_score,
+        "answer_score": answer_score,
+        "faithfulness_score": faithfulness,
+        "answer": answer,
+        }
+    )
     # Step 6: Separate supported and unsupported results.
     supported_results = [
         result for result in results
@@ -231,5 +272,17 @@ def evaluate() -> EvaluationReport:
         ),
         "average_supported_faithfulness": _average(
             [result["faithfulness_score"] for result in supported_results]
+        ),
+        "average_raw_hit_rate_at_k": _average(
+            [result["raw_hit_rate_score"] for result in supported_results]
+        ),
+        "average_raw_precision_at_k": _average(
+            [result["raw_precision_score"] for result in supported_results]
+        ),
+        "average_raw_recall_at_k": _average(
+            [result["raw_recall_score"] for result in supported_results]
+        ),
+        "average_raw_mrr_at_k": _average(
+            [result["raw_reciprocal_rank_score"] for result in supported_results]
         ),
     }
